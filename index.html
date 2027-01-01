@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2f3ef">
+<title>파형실 · 사인파 선별기</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#182724;--pine:#113c35;--green:#146555;--line:#dce2db;--mut:#586961;--lime:#c5fa76;--paper:#f2f3ef}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;word-break:keep-all;letter-spacing:-.25px}
+main{max-width:1190px;margin:auto;padding:0 26px 20px}
+h1,h2,p{margin:0}
+h1{font-size:23px;letter-spacing:-1px}h2{font-size:17px;letter-spacing:-.6px}
+header,.row,.spread,.tabs,.toolbar,.transport,.volume,.quick,.freq{display:flex;align-items:center;gap:9px}
+.row,.spread{flex-wrap:wrap}
+header,.spread{justify-content:space-between}
+header{height:80px}header .row{gap:12px}
+small,.mut,label,footer{font-size:13px;color:var(--mut)}
+label{font-weight:500}button,select,textarea,input{font:inherit;color:inherit;min-width:0;border:1px solid #d4dcd6;background:white;border-radius:10px;padding:9px 12px}
+button,select,summary,input[type=range],input[type=checkbox],label:has([type=checkbox]){cursor:pointer;touch-action:manipulation}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:600;white-space:nowrap;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;min-height:40px}
+@media(hover:hover){button:hover{filter:brightness(.955);border-color:#96a69c}}
+button:active{transform:translateY(1px)}
+button:disabled,input:disabled,select:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #36ab95;outline-offset:2px}
+svg{display:block;flex-shrink:0;pointer-events:none}
+input[type=number],select,textarea{font-size:16px;color:var(--ink);width:100%}
+input[type=number]{font-variant-numeric:tabular-nums}
+input::-webkit-inner-spin-button{appearance:none}
+input[type=checkbox]{accent-color:var(--green);width:19px;height:19px;vertical-align:middle;margin:0 4px 0 0}
+input[type=range]{appearance:none;width:100%;padding:0;margin:0;height:36px;border:0;background:transparent;touch-action:pan-y;display:block}
+input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--color,var(--green)) var(--pos),var(--track,#dae2de) var(--pos));border-radius:4px;height:5px}
+input[type=range]::-webkit-slider-thumb{appearance:none;height:22px;width:22px;border-radius:50%;background:var(--color,var(--green));margin-top:-8px;box-shadow:0 0 0 4px #799f8d33}
+input[type=range]::-moz-range-track{background:var(--track,#dae2de);height:5px}
+input[type=range]::-moz-range-thumb{background:var(--color,var(--green));width:20px;height:20px;border-radius:50%}
+article{display:grid;grid-template-columns:minmax(0,1fr) 342px;gap:18px;align-items:start}
+section,aside,dialog{background:white;border-radius:22px;border:1px solid var(--line);padding:21px;min-width:0;box-shadow:0 3px 7px #19332d03}
+.left{min-width:0}section+section{margin-top:16px}
+.tune{padding:0;overflow:hidden}
+.screen{background:linear-gradient(125deg,#163932,#0b2422);color:white;padding:17px 25px 20px;--color:var(--lime);--track:#44605a}
+.tag{font:600 11px Consolas,monospace;letter-spacing:2px;color:#bdcdc7}
+#lock{background:#ffffff08;border:1px solid #ffffff32;color:#e7f1eb;min-height:34px;padding:5px 11px;font-size:13px}
+#lock.locked{color:var(--lime);border-color:var(--lime)}
+.freq{justify-content:space-between;gap:0;margin:4px auto 8px;max-width:540px}
+.freq button{flex:none;background:#ffffff0c;border-color:#ffffff38;border-radius:50%;width:54px;height:54px;font-size:28px;color:white;font-weight:400;touch-action:none}
+.reading{display:flex;align-items:baseline;justify-content:center;min-width:0;gap:6px}
+#hz{font:600 clamp(48px,6vw,76px)/1.1 "Segoe UI",Arial,sans-serif;letter-spacing:-.055em;color:#fafeef;width:3ch;max-width:100%;text-align:center;background:none;border:0;padding:0}
+#hz:focus{outline:0;box-shadow:0 2px var(--lime)}
+.reading strong{font-size:20px;color:var(--lime);font-weight:500}
+#trace{height:59px;width:100%;display:block;background-image:linear-gradient(#bce8cb0e 1px,transparent 1px),linear-gradient(90deg,#bce8cb0e 1px,transparent 1px);background-size:5% 25%;border-bottom:1px solid #ffffff0d}
+.scale{display:flex;justify-content:space-between;color:#d3e2da;font:12px Consolas,monospace}
+.below{padding:15px 21px 19px}.quick{gap:6px}.quick button{padding:6px 13px;min-height:36px;font-weight:500;font-size:13px}
+.active,.quick .active{background:#e0f2e9;color:#125447;border-color:#86c3ad}
+#delta{font-variant-numeric:tabular-nums}
+#stepBox{padding:12px 0 0}#step,#kind{width:auto}#step{width:85px}
+.volume{margin:12px 0 10px;gap:14px}.volume b{font:600 14px Consolas,monospace;white-space:nowrap}
+.grow{flex:1}
+.volume label{display:flex;align-items:center;gap:7px;white-space:nowrap}
+#listen{appearance:none;width:34px;height:20px;background:#b7c4be;border:0;border-radius:20px;position:relative;padding:0}
+#listen:checked{background:var(--green)}#listen:before{content:"";position:absolute;background:white;height:14px;width:14px;left:3px;top:3px;border-radius:50%}#listen:checked:before{left:17px}
+.transport button{flex:1;height:52px;font-size:16px;border-radius:13px}
+.primary,#play{background:var(--pine);border-color:var(--pine);color:white}#play{flex:1.25;touch-action:none}
+#stop{color:#99442f;border-color:#ecd3c8;background:#fff7f3}
+#add{background:var(--lime);border-color:#b7e976;color:#18391f}#add.saved{background:#e8f5ef;border-color:#c4ddcd}
+kbd{font:12px Consolas,monospace;border:1px solid #83928955;padding:2px 5px;border-radius:5px;opacity:.9}
+#state{font-weight:600;color:#bdd2ca;font-size:13px}#state.on{color:var(--lime)}
+#msg:not(:empty){position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#142924;color:white;box-shadow:0 4px 12px #0002;font-size:14px;padding:12px 18px;border-radius:14px;z-index:8;width:max-content;max-width:90vw;pointer-events:none}
+.tabs{background:#eef1ed;padding:4px;gap:4px;border-radius:13px;margin:14px 0}
+.tabs button{flex:1;background:none;border-color:transparent;color:var(--mut);padding:7px 5px}
+.tabs button.active{background:white;color:var(--pine);border-color:#e3e9e4;box-shadow:0 1px 4px #0001}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin:12px 0}
+.grid label{min-width:0}.grid input,.grid select{margin-top:4px}
+.grid label:has(input:disabled){display:none}
+#randomFields{grid-template-columns:repeat(4,1fr)}
+#summary{font-size:13px;color:var(--green)}
+details{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+summary{list-style:none;font-weight:600;min-height:30px}summary::-webkit-details-marker{display:none}
+summary:after{content:'＋';float:right}details[open]>summary:after{content:'−'}
+.curve{background:#122d28;padding:10px 14px;border-radius:12px;margin:12px 0}.curve small{color:#dbebe1}canvas{width:100%;height:55px;display:block}
+#presets{flex:1;max-width:230px}aside{display:flex;gap:14px;flex-direction:column}
+#num,#nTab{border-radius:18px;background:#e3efe7;font:600 13px Arial;color:var(--green);padding:3px 9px;margin-left:4px}
+.list{max-height:365px;overflow:auto;overscroll-behavior:contain}
+.blank{text-align:center;line-height:1.85;color:var(--mut);padding:32px 4px;background:#f6f8f5;border-radius:14px}
+.blank svg{margin:0 auto 9px;color:#528775}
+.blank b{display:block;color:var(--ink);font-size:15px}
+.item{display:flex;gap:6px;margin:0 0 5px}.item button{min-height:45px}
+.item button:first-child{flex:1;align-items:start;flex-direction:column;gap:2px;font-variant-numeric:tabular-nums;overflow:hidden}
+.item button:last-child,.star{padding:0;color:#62736a;font-size:20px;width:40px}
+.item .marked{color:#966611;background:#fff5d1}.mark{white-space:normal;overflow-wrap:anywhere;color:var(--mut);font-size:12px}
+#undo{font-size:13px}aside details{margin:0}
+textarea{margin-top:7px;resize:vertical}
+footer{margin-top:16px}footer p{margin:10px 0;line-height:1.8}
+dialog{width:min(470px,94vw);color:inherit}dialog::backdrop{background:#09272270;backdrop-filter:blur(2px)}
+dialog p{margin-top:14px}dialog label{flex:1}dialog hr{margin:16px 0;border:0;border-bottom:1px solid var(--line)}
+#tools button{margin:6px 0}#tools small{display:block;line-height:1.7;margin-bottom:10px}
+#err{color:#aa342e}.mobile,nav{display:none}
+[hidden]{display:none!important}
+@media(max-width:1020px){article{grid-template-columns:minmax(0,1fr) 300px;gap:12px}main{padding:0 14px 16px}.transport kbd{display:none}.grid{grid-template-columns:repeat(3,1fr)}#randomFields{grid-template-columns:1fr 1fr}.below,aside,section:not(.tune){padding:16px}.quick button{padding:7px 10px}}
+
+@media(max-width:800px){
+ main{max-width:610px;padding:0 12px calc(141px + env(safe-area-inset-bottom))}
+ header{height:59px}h1{font-size:20px}header .row{gap:7px}#persist,header .mut,.desktop,.tag,footer>.row{display:none}
+ nav{display:flex;margin:0 0 12px;gap:4px;padding:3px;border-radius:13px;background:#e3e8e2}
+ nav button{flex:1;background:transparent;border:0;padding:5px;color:#50605a;gap:0}
+ nav button.active{background:white;color:var(--pine);box-shadow:0 1px 3px #0001}
+ .mobile{display:flex}article,.left{display:block}
+ main:not([data-view=tune]) .tune,main:not([data-view=library]) aside,main[data-view=library] .left,main[data-view=tune] #soundPanel>.advanced,main[data-view=sound] #soundPanel>.jump{display:none}
+ section+section{margin-top:11px}main[data-view=sound] section+section{margin-top:0}
+ section,aside{border-radius:17px}
+ .screen{padding:12px 15px 14px}
+ .freq button{width:46px;height:46px}
+ #hz{font-size:clamp(30px,10vw,51px)}.reading strong{font-size:15px}
+ .freq{margin:9px auto 10px}#trace{height:42px}.scale{font-size:11px}
+ .quick{width:100%;gap:5px}.quick button{flex:1;min-height:42px;font-size:13px;padding:4px}
+ #delta{display:none}
+ .below,aside,section:not(.tune){padding:13px}
+ .volume{gap:8px;margin:11px 0 0}.volume b{font-size:13px}.volume label{font-size:12px}
+ .volume label svg{display:none}
+ #dock{position:fixed;bottom:0;left:0;right:0;padding:9px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -6px 23px #122d2810;border-top:1px solid #d3dfd6;z-index:6}
+ #dock>div{max-width:585px;margin:auto}#now{font-size:13px;justify-content:space-between;margin-bottom:8px!important;gap:8px}
+ #current{font-weight:700;color:var(--pine)}#live{color:var(--green);font-weight:600}
+ .transport{gap:6px}.transport button{padding:5px;gap:5px;font-size:15px;min-width:0}
+ #msg:not(:empty){bottom:calc(115px + env(safe-area-inset-bottom))}
+ .grid{grid-template-columns:repeat(2,1fr)}.tabs{margin:10px 0 5px}.tabs button{white-space:normal;font-size:13px;padding:5px 0;min-height:40px}
+ .list{max-height:40dvh}#presets{max-width:none;width:100%;flex-basis:100%}#soundPanel details{padding-bottom:5px}
+ .item button:last-child,.star{width:44px}
+ #items button:first-child{font-size:17px}#soundPanel .jump{width:100%;margin-top:10px}
+ #nTab{padding:3px 6px;margin-left:3px}
+ footer{margin-top:10px}footer>p{font-size:12px}
+}
+@media(max-width:360px){.volume{flex-wrap:wrap}.volume #level{min-width:80px}.freq button{width:39px;height:39px}.reading{gap:2px}#hz{font-size:28px}.below{padding:10px}#lock{font-size:12px}.transport button{font-size:13px}}
+
+#fast{flex:1}#basic:not(:has(label:not(:has(input:disabled)))){display:none}
+#randomFields:has(input:disabled){display:none}
+#hz:focus{min-width:4ch}
+#volume{letter-spacing:-.5px}
+#tools #wavLength{max-width:180px}
+#dock button:disabled{opacity:.6}
+@media(min-width:801px){
+ body.playing #floating{display:flex;position:fixed;bottom:15px;left:50%;transform:translateX(-50%);padding:8px 10px 8px 18px;border-radius:16px;background:#112e29;box-shadow:0 4px 16px #133c3640;align-items:center;gap:18px;color:white;z-index:4}
+ body.playing #msg:not(:empty){bottom:88px}
+}
+#floating{display:none}
+@media(max-width:800px){
+ .volume:has(#volume.wide){flex-wrap:wrap}
+ .volume:has(#volume.wide) #level{min-width:100px}
+ #basic{margin:8px 0 0}
+ #summary{font-size:12px}
+ .reading{max-width:calc(100% - 94px)}
+ #hz{max-width:calc(100% - 24px)}
+ .quick button{padding-inline:2px}
+}
+</style></head>
+<body>
+<main data-view="tune">
+<header><div class="row"><svg width="35" height="35" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#143c34"/><path d="M4 18 Q11 -5 18 18 T32 18" fill="none" stroke="#c5fa76" stroke-width="3"/></svg><h1>파형실</h1><span class="mut">사인파 선별기</span></div>
+<div class="row"><small id="persist">기기에 저장</small><button id="openTools"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h7l3 3h8v13H3Z"/></svg>파일 관리</button></div></header>
+<nav><button data-tab="tune">탐색</button><button data-tab="library">선별 목록 <span id="nTab">0</span></button><button data-tab="sound">음향 설정</button></nav>
+<article><div class="left">
+<section class="tune">
+<div class="screen">
+<div class="spread"><div class="row"><span class="tag">SINE</span><span id="state" role="status">● 대기</span></div><button id="lock" aria-pressed="false">주파수 고정</button></div>
+<div class="freq"><button id="prev" aria-label="이전 주파수">−</button>
+<div class="reading"><input id="hz" type="number" min="20" max="20000" step=".01" inputmode="decimal" enterkeyhint="done" aria-label="주파수 직접 입력"><strong>Hz</strong></div>
+<button id="next" aria-label="다음 주파수">+</button></div>
+<canvas id="trace" aria-label="현재 주파수의 사인파 모양"></canvas>
+<input type="range" id="dial" min="0" max="10000" aria-label="로그 주파수">
+<div class="scale"><span>20</span><span>63</span><span>200</span><span>632</span><span>2k</span><span>6.3k</span><span>20k Hz</span></div>
+</div>
+<div class="below">
+<div class="spread"><div class="quick"><button data-step="ratio">비율</button><button data-step=".1">0.1 Hz</button><button data-step="1">1 Hz</button><button data-step="10">10 Hz</button><button id="custom" aria-expanded="false">직접 설정</button></div><small id="delta"></small></div>
+<div class="row" id="stepBox" hidden><select id="kind" aria-label="이동 방식"><option value="ratio">비율 이동</option><option value="fixed">고정 이동</option></select><input type="number" id="step" aria-label="이동 폭"><small id="unit"></small></div>
+<div class="volume"><label for="level"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9h4l5-4v14l-5-4H3ZM15 8q4 4 0 8m3-11q7 7 0 14"/></svg>출력</label><input class="grow" type="range" id="level" min="-72" max="-24" aria-label="디지털 음량"><b id="volume"></b>
+<label title="이동을 멈춘 뒤 최대 1초 재생"><input type="checkbox" id="listen">미리 듣기</label></div>
+<div id="dock"><div class="mobile" id="now"><span id="current"></span><span id="live"></span></div>
+<div class="transport"><button id="play">재생</button><button id="stop">■ 정지 <kbd>Esc</kbd></button><button id="add">＋ 담기</button></div></div>
+<span id="msg" role="status"></span>
+</div></section>
+<section id="soundPanel">
+<div class="spread"><h2>재생 방식</h2><span id="summary"></span></div>
+<div class="tabs" id="modes"><button>단발음</button><button>지속음</button><button>반복음</button><button>누름</button></div>
+<div class="grid" id="basic">
+<label><span id="durationTitle">발음 길이</span> · ms<input type="number" id="dur" min="10" max="60000"></label>
+<label>무음 간격 · ms<input type="number" id="gap" min="0" max="60000"></label>
+<label>총 발음 수 · 회<input type="number" id="count" min="1" max="200"></label>
+<label>시작 대기 · ms<input type="number" id="delay" min="0" max="10000"></label>
+</div>
+<div class="spread" id="shortcut"><label for="fast">프리셋</label><select id="fast" aria-label="저장한 음향 프리셋"></select></div>
+<button class="mobile jump" data-tab="sound">세부 설정 및 프리셋　›</button>
+<div class="advanced">
+<details id="shape"><summary>페이드 · 출력 · 청감 완화</summary>
+<div class="grid">
+<label>페이드 인 · ms<input type="number" id="attack" min="1" max="5000"></label>
+<label>페이드 아웃 · ms<input type="number" id="release" min="1" max="5000"></label>
+<label>출력 채널<select id="channel"><option>양쪽</option><option>왼쪽</option><option>오른쪽</option></select></label>
+<label>출력 상한 · dBFS<select id="cap"><option>-36</option><option>-24</option><option>-18</option><option>-12</option></select></label>
+</div><label><input type="checkbox" id="balance"> 민감 대역 청감 완화 · 최대 9 dB 감쇠</label>
+<div class="curve"><div class="spread"><small>진폭 변화</small><small id="total"></small></div><canvas id="graph"></canvas></div></details>
+<details id="timing"><summary>무작위 시작 <small id="randStatus"></small></summary>
+<label><input type="checkbox" id="rand"> 무작위 대기 후 재생</label>
+<div class="grid" id="randomFields">
+<label>최소 대기 · 초<input type="number" id="rmin" min="1" max="600"></label>
+<label>최대 대기 · 초<input type="number" id="rmax" min="1" max="600"></label>
+<label>주기 수 · <span id="rcountUnit">회</span><input type="number" id="rcount" min="0" max="200"></label>
+<label>주기 사이 · 초<input type="number" id="rrest" min="0" max="3600"></label>
+</div><small>주기 수가 0이면 정지할 때까지 반복합니다. 누름 모드와 미리 듣기에는 적용되지 않습니다.</small></details>
+<details id="presetPanel"><summary>음향 프리셋</summary><div class="row"><select id="presets" aria-label="음향 설정 선택"></select><button id="savePreset">설정 저장</button><button id="deletePreset">삭제</button></div></details>
+</div></section></div>
+<aside>
+<div class="spread"><h2>선별 목록<span id="num"></span></h2><button id="generate">＋ 일괄 추가</button></div>
+<div class="row"><select class="grow" id="library" aria-label="주파수 목록"></select><button id="newList">새 목록</button></div>
+<div class="row"><button id="up" class="grow">↑ 이전</button><button id="down" class="grow">↓ 다음</button><button id="sort">Hz ↑</button></div>
+<div id="items" class="list"></div>
+<div class="spread"><label><input type="checkbox" id="audition"> 선택 시 1초 듣기</label><button id="undo">삭제 취소</button></div>
+<small>목록에서 음을 눌러 비교하고 ☆로 표시와 메모를 남기세요.</small>
+<details><summary>목록 메모 및 관리</summary><textarea id="note" aria-label="목록 메모" rows="3" placeholder="이 목록에 대한 메모"></textarea><div class="row"><button id="rename">이름 변경</button><button id="csv">CSV 저장</button><button id="deleteList">삭제</button></div></details>
+</aside></article>
+<dialog id="tools"><div class="spread"><h2>파일 관리</h2><button id="closeTools">닫기</button></div>
+<p>목록 및 설정</p><div class="row"><button id="backup">전체 백업</button><button id="restore">불러오기</button><input hidden type="file" id="file" accept=".json"></div>
+<small>목록과 메모, 프리셋은 현재 기기의 브라우저에 저장됩니다. 다른 기기로 옮기려면 JSON 백업 파일을 사용하세요. 불러오면 현재 데이터가 교체됩니다.</small>
+<p>현재 주파수 및 음향 설정</p><div id="wavLength"></div><button id="wav">WAV 저장</button>
+<small>지속음과 누름은 지정한 WAV 길이를 사용합니다. 무작위 대기와 주기 반복은 파일에 포함되지 않습니다.</small></dialog>
+<div id="floating"><span id="floatingInfo"></span><button id="floatStop">■ 정지</button></div><footer><div class="row"><kbd>← →</kbd> 주파수 이동　<kbd>Shift + ← →</kbd> 1 Hz　<kbd>Ctrl + ← →</kbd> 0.1 Hz　<kbd>↑ ↓</kbd> 목록 탐색　<kbd>Space</kbd> 담기　<kbd>P</kbd> 재생　<kbd>Esc</kbd> 정지</div>
+<details><summary>사용 안내 · 저장 위치와 출력 주의사항</summary><p>±를 길게 누르면 연속 이동합니다. 미리 듣기는 주파수를 바꾼 뒤 최대 1초간 재생합니다. 화면을 벗어나면 재생이 중단됩니다. 목록의 1초 듣기도 설정한 발음이 짧으면 먼저 끝납니다. 지속음 재생 중에는 음을 선택하면 계속 이어집니다. 숫자를 직접 입력한 뒤 Enter로 확정하세요. 주파수 숫자 위에서 휠로도 이동합니다. 비율 이동은 한 옥타브(주파수 2배)를 같은 비율로 나눕니다. 분할 수가 클수록 촘촘해집니다. 고정 이동은 모든 구간에 지정한 Hz를 더하거나 뺍니다. 슬라이더는 항상 로그 눈금입니다.</p>
+<p>페이드 인·아웃은 시작·종료 클릭 노이즈를 억제하는 코사인(Hann) S-커브로 합성됩니다. ‘지속음’을 재생하면 정지(Esc)를 누르기 전까지 끊기지 않고 계속 울리며, 재생 중 다른 주파수로 이동하거나 출력·채널을 바꾸어도 멈추지 않고 부드럽게 이어집니다(단발음·반복음·누름 모드도 발음이 진행되는 동안 주파수 변경이 실시간 반영됩니다). ‘누르는 동안’ 모드에서 손을 뗄 때도 설정한 페이드 아웃 길이가 적용됩니다.</p>
+<p>‘작업용 무작위 시작’(기본 20~60초, 1회, 사이 0초)을 켜면 첫 주기는 지정한 초 범위의 무작위 대기 후 재생되고, 2번째 주기부터는 ‘사이(초)’ 시간을 먼저 확보한 뒤 다시 무작위 대기를 거쳐 재생됩니다(횟수에 0을 넣으면 정지할 때까지 무한 반복하며, 예측을 막기 위해 남은 초는 표시하지 않습니다). ‘주파수 고정’을 켜면 미리 듣기가 꺼지고 주파수 변경이 잠깁니다. ‘민감 대역 청감 완화’는 1~5 kHz 구간을 최대 9 dB까지 감쇠만 적용합니다.</p></details>
+<p>기기 음량을 낮춘 상태에서 시작하세요. dBFS는 디지털 출력값이며 실제 귀에 도달하는 음압을 표시하지 않습니다. 범용 음향 도구이며 DBR 치료용 설정은 포함하지 않습니다.</p></footer>
+<dialog id="bulk"><div class="spread"><h2>주파수 일괄 추가</h2><button id="close">닫기</button></div>
+<p>Hz 숫자를 쉼표나 공백으로 구분하세요.</p><textarea id="raw" rows="4" placeholder="예시  220, 440, 880"></textarea><button id="insert">입력한 값 추가</button><hr style="margin:18px 0">
+<div class="spread"><h2>구간 자동 생성</h2><button id="preset15" type="button" class="mini">중음역 15개 예시 채우기</button></div><div class="row" style="margin-top:8px"><label>시작 Hz<br><input type="number" id="low" value="100"></label><label>끝 Hz<br><input type="number" id="high" value="1000"></label><label>개수<br><input type="number" id="many" value="10"></label></div><br><div class="row"><select id="spacing"><option>등비 간격</option><option>등간격</option></select><button id="build">생성 후 추가</button></div><p id="err" ></p></dialog>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), key='wavebench-v1', clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), round=x=>Math.round(x*100)/100;
+const defaults={mode:1,dur:400,limit:10000,gap:300,count:3,delay:0,rand:false,rmin:20,rmax:60,rcount:1,rrest:0,attack:10,release:15,channel:'양쪽',cap:-24,level:-42};
+let data={v:1,cont:1,hz:440,ratio:48,fixed:1,kind:'ratio',balance:false,s:{...defaults},lists:[{name:'선별 01',tones:[],note:'',marks:{}}],index:0,presets:[]};
+const nums=['dur','gap','count','delay','attack','release'];
+const fade=u=>u>=1?1:u<=0?0:.5*(1-Math.cos(Math.PI*u));
+function earOffset(h){
+ if(!data.balance)return 0;
+ const d=(Math.log10(h)-Math.log10(3000))/.38;
+ return round(-9*Math.exp(-.5*d*d))
+}
+const effLevel=(lv,h)=>round(lv+earOffset(h));
+function normSound(s){
+ if(!s||typeof s!=='object')return false;
+ s.rand=!!s.rand;s.rmin??=20;s.rmax??=60;s.rcount??=1;s.rrest??=0;
+ return true
+}
+function check(s){
+ if(!normSound(s)||!Number.isInteger(s.mode)||s.mode<0||s.mode>3||!['양쪽','왼쪽','오른쪽'].includes(s.channel)||![-36,-24,-18,-12].includes(s.cap)||!Number.isInteger(s.level)||s.level>s.cap||s.level< -72)return false;
+ if(!Number.isInteger(s.rmin)||s.rmin<1||s.rmin>600||!Number.isInteger(s.rmax)||s.rmax<s.rmin||s.rmax>600||!Number.isInteger(s.rcount)||s.rcount<0||s.rcount>200||!Number.isInteger(s.rrest)||s.rrest<0||s.rrest>3600)return false;
+ return [...nums,'limit'].every(k=>{let el=$(k==='limit'?'dur':k);return Number.isInteger(s[k])&&s[k]>=+el.min&&s[k]<=+el.max})
+}
+const valid=x=>Number.isFinite(x)&&x>=20&&x<=20000;
+function validMarks(m){
+ if(m===undefined)return true;
+ if(!m||typeof m!=='object'||Array.isArray(m))return false;
+ return Object.entries(m).every(([k,v])=>valid(+k)&&typeof v==='string'&&v.length<=120)
+}
+function validate(d){
+ if(d.v!==1||!valid(d.hz)||!check(d.s)||!['fixed','ratio'].includes(d.kind)||!Number.isInteger(d.ratio)||d.ratio<1||d.ratio>1200||!Number.isFinite(d.fixed)||d.fixed<.01||d.fixed>10000||!Number.isInteger(d.index)||!Array.isArray(d.lists)||!d.lists[d.index]||!d.lists.every(l=>typeof l.name==='string'&&typeof l.note==='string'&&Array.isArray(l.tones)&&l.tones.length<=2000&&l.tones.every(valid)&&validMarks(l.marks))||!Array.isArray(d.presets)||!d.presets.every(p=>typeof p.name==='string'&&check(p.s)))throw Error('형식 오류');
+ d.balance=!!d.balance;
+ 
+ d.cont=1;
+ d.lists.forEach(l=>{l.marks=l.marks?{...l.marks}:{}});
+ d.s.level=Math.min(-42,d.s.level);return d
+}
+try{let raw=localStorage.getItem(key);if(raw)data=validate(JSON.parse(raw))}catch{$('persist').textContent='저장 데이터 읽기 실패'}
+function save(){try{localStorage.setItem(key,JSON.stringify(data));$('persist').textContent='✓ 자동 저장'}catch{$('persist').textContent='저장 불가 · 백업 필요'}}
+let messageTimer;
+function say(t){$('msg').textContent=t;clearTimeout(messageTimer);messageTimer=setTimeout(()=>$('msg').textContent='',1900)}
+const list=()=>data.lists[data.index], hz=()=>data.hz, sound=()=>data.s;
+let deleted=null,previewTimer,onsetTimer,ctx,current=null,fading=[],serial=0,holding=false,sessionOn=false,locked=false,playCount=0,ptrTarget=null;
+function upCurve(to=1,steps=64){
+ const c=new Float32Array(steps);
+ for(let i=0;i<steps;i++)c[i]=to*fade(i/(steps-1));
+ return c
+}
+function cosCurve(from,steps=64){
+ const c=new Float32Array(steps);
+ for(let i=0;i<steps;i++)c[i]=from*.5*(1+Math.cos(Math.PI*i/(steps-1)));
+ return c
+}
+const livePlaying=()=>sessionOn||!!(current&&!current.preview);
+function idleText(){return locked&&playCount?'● 대기 · '+playCount+'회 제시됨':'● 대기'}
+function stopNode(node,now,c){
+ try{
+  if(node.startAt&&now<node.startAt){
+   node.stopGain.disconnect();node.osc.stop(now);if(node.envSrc)node.envSrc.stop(now);
+  }else{
+   node.stopGain.gain.setValueCurveAtTime(c,now,.015);
+   node.osc.stop(now+.017);
+   if(node.envSrc)node.envSrc.stop(now+.017);
+  }
+ }catch{}
+}
+function stop(){
+ clearTimeout(previewTimer);clearTimeout(onsetTimer);serial++;holding=false;sessionOn=false;
+ const all=[...(current?[current]:[]),...fading];current=null;fading=[];
+ if(ctx&&all.length){
+  const now=ctx.currentTime,c=cosCurve(1,32);
+  for(let node of all)stopNode(node,now,c);
+ }
+ $('state').textContent=idleText();$('state').classList.remove('on')
+}
+function releaseHold(){
+ if(!holding)return;
+ holding=false;
+ if(!current||!ctx||ctx.currentTime<current.startAt){stop();return}
+ const node=current,rel=clamp(sound().release/1000,.005,5),now=ctx.currentTime,token=++serial;
+ current=null;fading.push(node);
+ try{
+  node.holdGain.gain.setValueCurveAtTime(cosCurve(1,64),now,rel);
+  node.osc.stop(now+rel+.005);
+  if(node.envSrc)node.envSrc.stop(now+rel+.005);
+  node.osc.onended=()=>{
+   try{node.stopGain.disconnect()}catch{}
+   fading=fading.filter(x=>x!==node);
+   if(token===serial&&!current){$('state').textContent=idleText();$('state').classList.remove('on')}
+  };
+  $('state').textContent='● 페이드 아웃'
+ }catch{stop()}
+}
+function glide(param,target,now,tau){
+ if(param.cancelAndHoldAtTime)param.cancelAndHoldAtTime(now);
+ else{param.cancelScheduledValues(now);param.setValueAtTime(param.value,now)}
+ param.setTargetAtTime(target,now,tau)
+}
+function syncLiveAudio(nextHz=hz()){
+ if(!current||!ctx)return;
+ const s=sound(),now=ctx.currentTime,amp=10**(effLevel(s.level,nextHz)/20);
+ glide(current.osc.frequency,nextHz,now,.006);
+ glide(current.levelGain.gain,amp,now,.01);
+ glide(current.leftGain.gain,s.channel==='오른쪽'?0:1,now,.008);
+ glide(current.rightGain.gain,s.channel==='왼쪽'?0:1,now,.008);
+}
+function plan(){
+ const s=sound(),dur=s.mode%2?s.limit:s.dur,n=s.mode===2?s.count:1,body=n*dur+(n-1)*s.gap;
+ let total=s.delay+body,scale=Math.min(1,dur/(s.attack+s.release));
+ return {...s,dur,n,body,total,a:s.attack*scale,r:s.release*scale}
+}
+function renderEnv(p,preview,withDelay=true){
+ const lead=withDelay?p.delay:0,span=lead+p.body;
+ let length=Math.round(48*(preview?Math.min(span,1000):span)),out=new Float32Array(length);
+ for(let j=0;j<p.n;j++){
+  let start=(lead+j*(p.dur+p.gap))*48,len=Math.min(p.dur*48,length-start);
+  if(len<=0)break;
+  for(let i=0;i<len;i++)out[start+i]=fade(Math.min(1,i/(48*p.a),(len-1-i)/(48*p.r)));
+ }
+ return out
+}
+function render(p,h,preview){
+ const env=renderEnv(p,preview,true),out=new Float32Array(env.length);
+ const amp=10**(effLevel(p.level,h)/20),w=2*Math.PI*h/48000;
+ for(let j=0;j<p.n;j++){
+  let start=(p.delay+j*(p.dur+p.gap))*48,len=Math.min(p.dur*48,out.length-start);
+  if(len<=0)break;
+  for(let i=0;i<len;i++)out[start+i]=amp*Math.sin(w*i)*env[start+i];
+ }
+ return out
+}
+function randUniform(){
+ const u=new Uint32Array(1);crypto.getRandomValues(u);return u[0]/4294967296
+}
+async function play(preview=false,hold=false){
+ stop();let p=plan(),useRand=!preview&&!hold&&p.mode!==3&&p.rand,cycles=useRand?p.rcount:1;
+ const unbounded=!preview&&(p.mode===3||(p.mode===1&&(!useRand||cycles===1))),token=serial;
+ if(preview)p.delay=0;
+ if(!unbounded&&!preview&&p.body>60000)return say('발음 총 길이를 60초 이하로 줄이세요.');
+ 
+ holding=hold;if(!preview)sessionOn=true;
+ try{
+ ctx??=new AudioContext();await ctx.resume();if(token!==serial)return;
+ const envBuf=unbounded?null:renderEnv(p,preview,preview);
+ const runCycle=k=>{
+  if(token!==serial)return;
+  const waitSec=preview?p.delay/1000:useRand?(k>1?p.rrest:0)+p.rmin+randUniform()*(p.rmax-p.rmin):p.delay/1000;
+  const now=ctx.currentTime,startAt=now+waitSec,osc=ctx.createOscillator(),envGain=ctx.createGain(),levelGain=ctx.createGain(),leftGain=ctx.createGain(),rightGain=ctx.createGain(),merger=ctx.createChannelMerger(2),holdGain=ctx.createGain(),stopGain=ctx.createGain();
+  osc.type='sine';osc.frequency.setValueAtTime(hz(),now);
+  envGain.gain.setValueAtTime(0,now);
+  levelGain.gain.setValueAtTime(10**(effLevel(sound().level,hz())/20),now);
+  leftGain.gain.setValueAtTime(sound().channel==='오른쪽'?0:1,now);
+  rightGain.gain.setValueAtTime(sound().channel==='왼쪽'?0:1,now);
+  osc.connect(envGain);envGain.connect(levelGain);
+  levelGain.connect(leftGain);leftGain.connect(merger,0,0);
+  levelGain.connect(rightGain);rightGain.connect(merger,0,1);
+  merger.connect(holdGain).connect(stopGain).connect(ctx.destination);
+  let envSrc=null;
+  if(unbounded){
+   envGain.gain.setValueCurveAtTime(upCurve(1,64),startAt,Math.max(.001,p.attack/1000));
+  }else{
+   const ab=ctx.createBuffer(1,envBuf.length,48000);
+   ab.copyToChannel(envBuf,0);
+   envSrc=ctx.createBufferSource();envSrc.buffer=ab;envSrc.connect(envGain.gain);
+  }
+  const node={osc,envSrc,envGain,levelGain,leftGain,rightGain,holdGain,stopGain,preview,mode:p.mode,startAt,cycle:k};current=node;
+  const badge=useRand?(cycles===0?' ('+k+'주기)':cycles>1?' ('+k+'/'+cycles+')':locked?' ('+(playCount+1)+'회)':''):locked&&!preview?' ('+(playCount+1)+'회)':'';
+  const activeLabel=(preview?'● 미리 듣기':'● 재생 중')+badge;
+  osc.onended=()=>{
+   try{stopGain.disconnect()}catch{}
+   if(token!==serial||current!==node)return;
+   clearTimeout(onsetTimer);current=null;
+   if(useRand&&(cycles===0||k<cycles)){runCycle(k+1);return}
+   holding=false;sessionOn=false;$('state').textContent=idleText();$('state').classList.remove('on')
+  };
+  osc.start(preview?now:startAt);
+  if(envSrc){envSrc.onended=()=>{if(current===node)try{osc.stop()}catch{}};envSrc.start(preview?now:startAt)}
+  if(useRand||waitSec>0){
+   $('state').textContent=(useRand?'● 무작위 대기 중':'● 시작 대기 중')+(cycles===0?' ('+k+'주기)':cycles>1?' ('+k+'/'+cycles+')':'');
+   $('state').classList.add('on');
+   onsetTimer=setTimeout(()=>{
+    if(token===serial&&current===node){if(locked)playCount++;$('state').textContent=activeLabel}
+   },waitSec*1000);
+  }else{
+   if(!preview&&locked)playCount++;
+   $('state').textContent=activeLabel;$('state').classList.add('on')
+  }
+ };
+ runCycle(1)
+ }catch(e){stop();say('재생 실패 · 출력 장치를 확인하세요.');console.error(e)}
+}
+function download(blob,name){let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('wav').onclick=()=>{
+ const p=plan();if(p.total>60000)return say('총 길이 60초 초과');
+ const buf=render(p,hz(),false),v=new DataView(new ArrayBuffer(44+buf.length*4));
+ function str(i,t){[...t].forEach((c,j)=>v.setUint8(i+j,c.charCodeAt(0)))}
+ const u=(i,n)=>v.setUint32(i,n,true),s=(i,n)=>v.setInt16(i,n,true);
+ str(0,'RIFF');u(4,v.byteLength-8);str(8,'WAVEfmt ');u(16,16);s(20,1);s(22,2);u(24,48000);u(28,192000);s(32,4);s(34,16);str(36,'data');u(40,buf.length*4);
+ for(let i=0;i<buf.length;i++){let x=Math.round(buf[i]*32767);s(44+4*i,p.channel==='오른쪽'?0:x);s(46+4*i,p.channel==='왼쪽'?0:x)}
+ download(new Blob([v.buffer],{type:'audio/wav'}),hz()+'Hz-'+p.total+'ms.wav')
+};
+function draw(){
+ const p=plan(),c=$('graph'),g=c.getContext('2d'),w=c.width=Math.round(c.clientWidth*2);c.height=140;
+ g.strokeStyle='#24373c';for(let i=0;i<=20;i++){g.beginPath();g.moveTo(i*w/20,0);g.lineTo(i*w/20,140);g.stroke()}
+ g.fillStyle='#435357';g.fillRect(0,69,w,2);
+ const x=t=>t*w/p.total,steps=16;
+ for(let j=0;j<p.n;j++){
+ let b=p.delay+j*(p.dur+p.gap),e=b+p.dur;
+ g.fillStyle='#20483e';g.strokeStyle='#73dab7';g.lineWidth=2;g.beginPath();g.moveTo(x(b),70);
+ for(let k=1;k<=steps;k++)g.lineTo(x(b+p.a*k/steps),70-53*fade(k/steps));
+ for(let k=0;k<=steps;k++)g.lineTo(x(e-p.r*(1-k/steps)),70-53*fade(1-k/steps));
+ for(let k=steps;k>=0;k--)g.lineTo(x(e-p.r*(1-k/steps)),70+53*fade(1-k/steps));
+ for(let k=steps;k>=0;k--)g.lineTo(x(b+p.a*k/steps),70+53*fade(k/steps));
+ g.closePath();g.fill();g.stroke()
+ }
+ const cycTxt=p.rcount===0?'무한 주기':p.rcount+'주기';
+ const restTxt=p.rrest>0&&p.rcount!==1?' (사이 +'+p.rrest+'초)':'';
+ const randTag=p.rand&&p.mode!==3?'무작위 '+p.rmin+'~'+p.rmax+'초 × '+cycTxt+restTxt+' · ':'';
+ $('total').textContent=randTag+(p.mode===1&&(!p.rand||p.rcount===1)?'정지까지 연속 · WAV '+p.total+' ms':p.mode===3?'누르는 동안 · WAV '+p.total+' ms':(p.body>60000?'60초 초과 · ':p.a<p.attack?'페이드 비례 축소 · ':'')+p.n+'회 / '+p.total+' ms')
+}
+function updateVolumeText(){
+ fillSlider('level');
+ const s=sound(),off=earOffset(hz());
+ $('volume').classList.toggle('wide',!!off);
+ $('volume').textContent=off?s.level+' → '+effLevel(s.level,hz())+' dBFS':s.level+' dBFS'
+}
+
+function settings(){
+ const s=sound(),long=s.mode%2,holdMode=s.mode===3;
+ [...$('modes').children].forEach((b,i)=>{b.classList.toggle('active',s.mode===i);b.setAttribute('aria-pressed',s.mode===i)});
+ $('durationTitle').textContent=s.mode===1&&s.rand&&s.rcount!==1?'주기당 길이':long?'WAV 길이':'발음 길이';
+ for(let id of [...nums,'cap','channel','rmin','rmax','rcount','rrest'])$(id).value=id==='dur'&&long?s.limit:s[id];
+ $('rcountUnit').textContent=s.rcount===0?'(무한)':'회';
+ $('rand').checked=s.rand;$('rand').disabled=holdMode;
+ $('rmin').disabled=$('rmax').disabled=$('rcount').disabled=$('rrest').disabled=!s.rand||holdMode;
+ $('delay').disabled=s.rand&&!holdMode;
+ $('gap').disabled=$('count').disabled=s.mode!==2;
+ $('level').max=s.cap;$('level').value=s.level;$('balance').checked=data.balance;updateVolumeText();
+ $('play').innerHTML=(holdMode?'누르고 재생':'▶ 재생')+' <kbd>P</kbd>';
+ const exportOnly=long&&!(s.mode===1&&s.rand&&s.rcount!==1);
+ const lengthField=$('dur').parentNode;
+ if(exportOnly&&lengthField.parentNode!==$('wavLength'))$('wavLength').append(lengthField);
+ if(!exportOnly&&lengthField.parentNode!==$('basic'))$('basic').prepend(lengthField);
+ $('fast').selectedIndex=$('presets').selectedIndex;
+ $('summary').textContent=(s.rand&&!holdMode?'무작위 · ':'')+(['1회 재생','정지할 때까지',s.count+'회 재생','누르는 동안'][s.mode]);
+ if(s.rand&&s.mode===1&&s.rcount!==1)$('summary').textContent='무작위 · '+(s.rcount?s.rcount+'주기':'계속 반복');
+ $('randStatus').textContent=holdMode?'사용 불가':s.rand?'켜짐':'꺼짐';
+ updateDock();draw()
+}
+function changeSound(k,v){
+ const live=livePlaying()&&['level','cap','channel','limit'].includes(k);
+ if(!live)stop();
+ const s=sound();s[k]=v;s.level=Math.min(s.level,s.cap);$('presets').selectedIndex=0;settings();
+ if(live)syncLiveAudio();
+ save()
+}
+;[...$('modes').children].forEach((b,i)=>b.onclick=()=>changeSound('mode',i));
+for(let id of nums)$(id).onchange=e=>{let t=e.target;changeSound(id==='dur'&&sound().mode%2?'limit':id,clamp(Math.round(+t.value),+t.min,+t.max))};
+$('cap').onchange=e=>changeSound('cap',+e.target.value);
+$('channel').onchange=e=>changeSound('channel',e.target.value);
+$('level').oninput=e=>changeSound('level',+e.target.value);
+$('rand').onchange=e=>changeSound('rand',e.target.checked);
+$('rmin').onchange=e=>{let v=clamp(Math.round(+e.target.value)||1,1,600);if(v>sound().rmax)sound().rmax=v;changeSound('rmin',v)};
+$('rmax').onchange=e=>{let v=clamp(Math.round(+e.target.value)||1,1,600);if(v<sound().rmin)sound().rmin=v;changeSound('rmax',v)};
+$('rcount').onchange=e=>{let raw=e.target.value.trim(),v=raw===''?1:clamp(Math.round(+raw),0,200);changeSound('rcount',v)};
+$('rrest').onchange=e=>{let raw=e.target.value.trim(),v=raw===''?0:clamp(Math.round(+raw),0,3600);changeSound('rrest',v)};
+$('balance').onchange=e=>{data.balance=e.target.checked;updateVolumeText();if(livePlaying())syncLiveAudio();else stop();save()};
+function applyLock(){
+ $('lock').classList.toggle('locked',locked);
+ $('lock').setAttribute('aria-pressed',locked);
+ $('lock').textContent=locked?'고정 해제':'주파수 고정';
+ for(let id of ['prev','next','hz','dial','kind','step','add','listen','library','newList','rename','deleteList','generate','sort','up','down','undo'])$(id).disabled=locked||(id==='undo'&&!deleted);
+ $('state').textContent=idleText()
+}
+$('lock').onclick=()=>{
+ stop();locked=!locked;playCount=0;
+ if(locked)$('audition').checked=$('listen').checked=false;
+ applyLock();rows();
+ say(locked?hz()+' Hz로 고정되었습니다. 본 자극 재생(P)만 작동합니다.':'주파수 고정이 해제되었습니다.')
+};
+function shifted(dir,fine=0){
+ const h=hz();let next=fine?h+dir*fine:data.kind==='fixed'?h+dir*data.fixed:h*2**(dir/data.ratio);
+ return round(clamp(next,20,20000))
+}
+function showHz(){
+ $('hz').value=hz();$('dial').value=Math.log10(hz()/20)*10000/3;
+ $('kind').value=data.kind;let ratio=data.kind==='ratio';
+ Object.assign($('step'),{min:ratio?1:.01,max:ratio?1200:10000,step:ratio?1:.01,value:data[data.kind]});
+ $('unit').textContent=ratio?'분할 / 옥타브':'Hz / 단계';
+ $('delta').textContent=shifted(-1)+'　←　→　'+shifted(1)+' Hz';
+ const saved=list().tones.includes(hz());
+ $('add').classList.toggle('saved',saved);$('add').innerHTML=(saved?'✓ 담김':'＋ 담기')+' <kbd>Space</kbd>';
+ $('nTab').textContent=list().tones.length;
+ $('hz').style.width=(String(hz()).length+0.18)+'ch';
+ $('hz').style.letterSpacing=String(hz()).length>=7?'-.07em':'-.035em';
+ $('audition').disabled=locked;
+ let chosen=false;
+ document.querySelectorAll('[data-step]').forEach(b=>{
+  const match=data.kind==='ratio'?b.dataset.step==='ratio':+b.dataset.step===data.fixed;
+  b.disabled=locked;b.classList.toggle('active',match);b.setAttribute('aria-pressed',match);chosen||=match;
+ });
+ $('custom').classList.toggle('active',!chosen);
+ $('custom').textContent=chosen?'직접 설정':data.fixed+' Hz';
+ fillSlider('dial');trace();updateDock();
+ if(locked)$('lock').textContent='고정 해제';
+ updateVolumeText();
+ for(let el of $('items').children)el.firstElementChild?.classList.toggle('active',+el.dataset.hz===hz());
+}
+function move(h,listen=true){
+ if(locked)return say('주파수가 고정되어 있습니다. 해제 후 이동하세요.');
+ const prevHz=hz(),nextHz=round(clamp(h,20,20000)),keep=livePlaying();
+ if(!keep)stop();else clearTimeout(previewTimer);
+ data.hz=nextHz;showHz();
+ if(keep)syncLiveAudio(nextHz);
+ save();
+ if(!data.balance&&(keep||$('listen').checked)&&prevHz<250&&nextHz>=1000)say('민감 대역(1~5kHz) 진입 · 체감 음량 상승에 유의하세요.');
+ if(!keep&&listen&&(listen==='list'?$('audition').checked:$('listen').checked))previewTimer=setTimeout(()=>play(true),160)
+}
+$('hz').onchange=e=>move(+e.target.value||hz());
+$('hz').onwheel=e=>{if(locked)return;e.preventDefault();move(shifted(e.deltaY<0?1:-1,e.shiftKey?1:0))};
+$('dial').oninput=e=>move(20*1000**(+e.target.value/10000));
+$('prev').onclick=()=>move(shifted(-1));$('next').onclick=()=>move(shifted(1));
+$('kind').onchange=e=>{data.kind=e.target.value;showHz();save()};
+$('step').onchange=e=>{let t=e.target;data[data.kind]=clamp(data.kind==='ratio'?Math.round(+t.value):round(+t.value),+t.min,+t.max);showHz();save()};
+$('listen').onchange=stop;
+$('play').onpointerdown=e=>{if(sound().mode===3&&e.button===0){e.target.setPointerCapture(e.pointerId);play(false,true)}};
+$('play').onclick=()=>{if(sound().mode!==3)play()};
+for(let evt of ['pointerup','pointercancel','lostpointercapture'])$('play').addEventListener(evt,()=>{if(holding)releaseHold()});
+$('stop').onclick=stop;window.addEventListener('blur',()=>{if(holding)releaseHold()});document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+new ResizeObserver(draw).observe($('graph'));
+function rows(){
+ const box=$('items'),marks=list().marks??={};box.replaceChildren();$('num').textContent=list().tones.length;$('undo').disabled=locked||!deleted;
+ if(!list().tones.length)box.innerHTML='<div class="blank"><svg viewBox="0 0 48 36" width="48" height="36" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 16v4m8-12v20m9-25v30m9-22v14m9-11v8"/></svg><b>첫 주파수를 골라보세요</b>탐색에서 마음에 드는 음을 찾고<br>‘담기’를 눌러 여기에 모으세요.</div>';
+ list().tones.forEach((h,i)=>{
+ let r=document.createElement('div'),b=document.createElement('button'),hzSpan=document.createElement('span'),markSpan=document.createElement('span'),star=document.createElement('button'),del=document.createElement('button'),memo=marks[h]||'';
+ r.className='item';r.dataset.hz=h;
+ hzSpan.textContent=h+' Hz';b.append(hzSpan);
+ if(memo){markSpan.className='mark';markSpan.textContent=memo;b.append(markSpan)}
+ star.className='mini star'+(memo?' marked':'');star.textContent=memo?'★':'☆';star.title=memo?'반응 표시: '+memo+' (클릭하여 수정/해제)':'미세 반응·선택 후보 표시';
+ del.textContent='×';del.title='목록에서 제거';del.disabled=locked;
+ b.onclick=()=>{if(locked)return say('주파수가 고정되어 있습니다.');move(h,'list')};
+ star.onclick=()=>{
+  stop();
+  let next=prompt(h+' Hz 반응 메모 (예: 눈가 떨림, 이마 긴장, 주의 끌림 · 비우면 해제)',memo||'선택 후보');
+  if(next===null)return;
+  next=next.trim().slice(0,120);
+  if(next)marks[h]=next;else delete marks[h];
+  rows();save()
+ };
+ del.onclick=()=>{if(locked)return;deleted={h,i,memo};delete marks[h];list().tones.splice(i,1);rows();save()};
+ r.append(b,star,del);box.append(r)
+ });showHz()
+}
+function follow(){let box=$('items'),b=box.querySelector('.active');if(b){let y=b.getBoundingClientRect().top-box.getBoundingClientRect().top;if(y<0||y+b.offsetHeight>box.clientHeight)box.scrollTop+=y-box.clientHeight/2}}
+function add(values){
+ if(locked)return say('주파수가 고정되어 있습니다.');
+ const a=list().tones,tones=[...new Set([...a,...values.map(round)])];
+ if(tones.length>2000)return say('목록당 최대 2,000개입니다.');
+ list().tones=tones;rows();save();follow();say(tones.length>a.length?(tones.length-a.length)+'개 추가됨':'이미 담긴 주파수입니다.')
+}
+$('add').onclick=()=>add([hz()]);
+$('undo').onclick=()=>{if(!locked&&deleted&&!list().tones.includes(deleted.h)&&list().tones.length<2000){list().tones.splice(deleted.i,0,deleted.h);if(deleted.memo)list().marks[deleted.h]=deleted.memo}deleted=null;rows();save()};
+$('sort').onclick=()=>{if(locked)return;list().tones.sort((a,b)=>a-b);rows();follow();save()};
+function cycle(dir){if(locked)return say('주파수가 고정되어 있습니다.');let a=list().tones;if(!a.length)return say('선별 목록이 비어 있습니다.');let i=a.indexOf(hz());move(a[i<0?(dir>0?0:a.length-1):(i+dir+a.length)%a.length],'list');follow()}
+$('up').onclick=()=>cycle(-1);$('down').onclick=()=>cycle(1);
+function library(){
+ deleted=null;$('library').replaceChildren(...data.lists.map((l,i)=>new Option(l.name,i)));$('library').selectedIndex=data.index;$('note').value=list().note;rows()
+}
+$('library').onchange=e=>{if(!livePlaying())stop();data.index=e.target.selectedIndex;library();save()};
+$('note').oninput=e=>{list().note=e.target.value;save()};
+$('newList').onclick=()=>{if(locked)return;stop();let name=prompt('새 목록 이름')?.trim();if(name){data.index=data.lists.push({name,tones:[],note:'',marks:{}})-1;library();save()}};
+$('rename').onclick=()=>{if(locked)return;stop();let n=prompt('목록 이름',list().name)?.trim();if(n){list().name=n;library();save()}};
+$('deleteList').onclick=()=>{if(locked)return;stop();if(confirm(list().name+' 목록과 메모를 삭제할까요?')){data.lists.splice(data.index,1);if(!data.lists.length)data.lists.push({name:'선별 01',tones:[],note:'',marks:{}});data.index=0;library();save()}};
+function syncPreset(){
+ $('shortcut').hidden=data.presets.length===0;
+ $('fast').replaceChildren(...[...$('presets').options].map(o=>new Option(o.text,o.value)));
+ $('fast').selectedIndex=$('presets').selectedIndex
+}
+$('fast').onchange=()=>{$('presets').selectedIndex=$('fast').selectedIndex;$('presets').dispatchEvent(new Event('change'))};
+function presets(i=0){$('presets').replaceChildren(new Option('음향 프리셋',''),...data.presets.map((p,i)=>new Option(p.name,i)));$('presets').selectedIndex=i;syncPreset()}
+$('savePreset').onclick=()=>{stop();let name=prompt('음향 설정 이름')?.trim();if(!name)return;
+ let i=data.presets.findIndex(p=>p.name===name);if(i>=0&&!confirm('같은 이름의 설정을 바꿀까요?'))return;
+ if(i<0)i=data.presets.length;data.presets[i]={name,s:{...sound()}};presets(i+1);save()};
+$('presets').onchange=e=>{let p=data.presets[e.target.selectedIndex-1];if(p){stop();if(p.s.level>sound().level&&!confirm('출력이 '+p.s.level+' dBFS로 높아집니다. 적용할까요?'))return presets();data.s={...p.s};settings();save()}};
+$('deletePreset').onclick=()=>{stop();let i=$('presets').selectedIndex-1;if(i>=0&&confirm('이 프리셋을 삭제할까요?')){data.presets.splice(i,1);presets();save()}};
+$('backup').onclick=()=>download(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'파형실-백업.json');
+$('restore').onclick=()=>{stop();$('file').click()};
+$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;e.target.value='';try{let d=validate(JSON.parse(await f.text()));if(confirm('현재 목록과 설정을 백업 내용으로 교체할까요?')){data=d;locked=false;playCount=0;$('audition').checked=$('listen').checked=false;init();save()}}catch{say('올바른 파형실 백업이 아닙니다.')}};
+$('csv').onclick=()=>{
+ const marks=list().marks||{},hasMarks=list().tones.some(h=>marks[h]);
+ const body=hasMarks?'\uFEFFHz,반응메모\r\n'+list().tones.map(h=>h+',"'+(marks[h]||'').replace(/"/g,'""')+'"').join('\r\n'):'Hz\r\n'+list().tones.join('\r\n');
+ download(new Blob([body],{type:'text/csv;charset=utf-8'}),list().name+'.csv')
+};
+$('generate').onclick=()=>{if(locked)return;stop();$('err').textContent='';$('bulk').showModal()};
+$('close').onclick=()=>$('bulk').close();
+$('preset15').onclick=()=>{$('low').value=150;$('high').value=1200;$('many').value=15;$('spacing').selectedIndex=0;$('err').textContent='150~1,200 Hz 등비 15개 예시가 입력되었습니다.'};
+$('insert').onclick=()=>{
+ let a=$('raw').value.replace(/hz\b/gi,'').split(/[,;\s]+/).filter(Boolean).map(Number);
+ if(!a.length||!a.every(valid))return $('err').textContent='20~20,000 Hz 사이의 숫자를 입력하세요.';
+ $('bulk').close();add(a)
+};
+$('build').onclick=()=>{let a=+$('low').value,b=+$('high').value,n=+$('many').value;if(!valid(a)||!valid(b)||a>=b||!Number.isInteger(n)||n<2||n>2000)return $('err').textContent='20 ≤ 시작 < 끝 ≤ 20000, 개수 2~2000';$('bulk').close();add(Array.from({length:n},(_,i)=>{let t=i/(n-1);return $('spacing').selectedIndex?a+(b-a)*t:a*(b/a)**t}))};
+document.addEventListener('pointerdown',e=>{ptrTarget=e.target},true);
+document.addEventListener('keydown',()=>{ptrTarget=null},true);
+document.addEventListener('click',e=>{if(e.target.closest('button,select,input[type=checkbox]')&&e.detail)e.target.closest('button,select,input[type=checkbox]').blur()});
+document.addEventListener('change',e=>{if(e.target.matches('select,input[type=range]')&&ptrTarget===e.target){ptrTarget=null;e.target.blur()}});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){stop();if(!document.querySelector('dialog[open]'))document.activeElement?.blur();stop();return}
+ if(document.querySelector('dialog[open]')||e.isComposing||e.altKey||e.metaKey)return;
+ if(e.target.matches('textarea,select,input:not([type=range]):not([type=checkbox])')){
+  if(e.key==='Enter'&&(e.target.type==='number'||e.target.tagName==='SELECT')){e.preventDefault();e.target.blur()}
+  return
+ }
+ if(e.target.matches('input[type=range]')&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(e.key))return;
+ if(e.target.matches('input[type=checkbox],button')&&(e.code==='Space'||e.key==='Enter'))return;
+ if(e.ctrlKey&&!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyP'].includes(e.code))return;
+ e.preventDefault();
+ if(e.code==='Space'){if(!e.repeat)add([hz()])}
+ else if(e.code==='KeyP'){if(!e.repeat)play(false,sound().mode===3)}
+ else if(['ArrowUp','ArrowDown'].includes(e.key))cycle(e.key==='ArrowUp'?-1:1);
+ else move(shifted(e.key==='ArrowLeft'?-1:1,e.ctrlKey ? 0.1 : e.shiftKey ? 1 : 0))
+});
+document.addEventListener('keyup',e=>{if(e.code==='KeyP'&&holding)releaseHold()});
+
+function fillSlider(id){
+ const e=$(id);
+ e.style.setProperty('--pos',100*(e.value-e.min)/(e.max-e.min)+'%')
+}
+function trace(){
+ const c=$('trace'),w=c.clientWidth;if(!w)return;
+ const g=c.getContext('2d'),h=c.clientHeight,d=Math.min(devicePixelRatio,3);
+ c.width=w*d;c.height=h*d;g.scale(d,d);
+ const span=Math.min(.01,18/hz());
+ c.title='파형 구간 '+round(span*1000)+' ms';
+ g.strokeStyle='#c5fa76';g.lineWidth=2;g.beginPath();
+ for(let x=0;x<=w;x+=.5)g.lineTo(x,h*.5-h*.38*Math.sin(2*Math.PI*x/w*hz()*span));
+ g.stroke()
+}
+function updateDock(){
+ $('current').textContent=hz()+' Hz · '+['단발음','지속음','반복음','누름'][sound().mode]+(locked?' 고정':'');
+ $('live').textContent=$('state').textContent;
+ $('floatingInfo').textContent=hz()+' Hz · '+$('live').textContent;
+ document.body.classList.toggle('playing',!dockVisible&&livePlaying())
+}
+let dockVisible=true;
+$('floatStop').onclick=stop;
+new IntersectionObserver(([e])=>{dockVisible=e.isIntersecting;updateDock()}).observe($('dock'));
+new MutationObserver(updateDock).observe($('state'),{childList:true});
+new ResizeObserver(trace).observe($('trace'));
+const root=document.querySelector('main'),mq=matchMedia('(max-width:800px)');
+function tab(view){
+ root.dataset.view=view;
+ document.querySelectorAll('nav button').forEach(b=>{
+  b.classList.toggle('active',view===b.dataset.tab);b.setAttribute('aria-pressed',view===b.dataset.tab)
+ });
+ if(view==='library')follow();
+}
+function layout(){
+ let dest=mq.matches?root:document.querySelector('.below');
+ dest.append($('dock'),$('msg'));
+ tab(root.dataset.view)
+}
+mq.addEventListener('change',layout);
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+ tab(b.dataset.tab);window.scrollTo(0,0)
+});
+$('openTools').onclick=()=>{stop();$('tools').showModal()};
+$('closeTools').onclick=()=>$('tools').close();
+$('audition').onchange=stop;
+$('custom').onclick=()=>{const box=$('stepBox');box.hidden=!box.hidden;$('custom').setAttribute('aria-expanded',!box.hidden)};
+document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{
+ if(locked)return;
+ data.kind=b.dataset.step==='ratio'?'ratio':'fixed';
+ if(data.kind==='fixed')data.fixed=+b.dataset.step;
+ $('stepBox').hidden=true;$('custom').setAttribute('aria-expanded',false);showHz();save()
+});
+$('hz').onfocus=e=>e.target.select();
+$('hz').oninput=e=>e.target.style.width=Math.min(9,Math.max(e.target.value.length,3)+.3)+'ch';
+$('hz').onblur=()=>{$('hz').value=hz();$('hz').style.width=(String(hz()).length+.18)+'ch'};
+for(const [id,dir] of [['prev',-1],['next',1]]){
+ let repeat,timer,used=false;
+ const b=$(id);
+ function release(){clearTimeout(timer);clearInterval(repeat)}
+ b.onpointerdown=e=>{
+  if(e.button!==0||locked)return;
+  release();used=false;b.setPointerCapture(e.pointerId);
+  timer=setTimeout(()=>{used=true;repeat=setInterval(()=>move(shifted(dir)),90);move(shifted(dir))},380)
+ };
+ b.onclick=e=>{if(!used||!e.detail)move(shifted(dir));used=false};
+ for(let ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,release);
+ window.addEventListener('blur',release)
+}
+document.querySelectorAll('input[type=number]').forEach(t=>{t.inputMode=['hz','step','low','high'].includes(t.id)?'decimal':'numeric';t.enterKeyHint='done'});
+// Resume Web Audio on the initiating gesture before the debounced preview (mobile Safari).
+function unlockPreview(){
+ if(!$('listen').checked&&!$('audition').checked)return;
+ try{ctx??=new AudioContext();if(ctx.state!=='running')ctx.resume().catch(()=>{})}catch{}
+}
+for(let type of ['click','touchend','keydown'])document.addEventListener(type,unlockPreview,true);
+layout();
+function init(){library();presets();settings();applyLock()}
+init();
+</script></body></html>
