@@ -84,7 +84,7 @@ summary:after{content:'＋';float:right}details[open]>summary:after{content:'−
 .blank b{display:block;color:var(--ink);font-size:15px}
 .item{display:flex;gap:6px;margin:0 0 5px}.item button{min-height:45px}
 .item button:first-child{flex:1;align-items:start;flex-direction:column;gap:2px;font-variant-numeric:tabular-nums;overflow:hidden}
-.item button:last-child,.star{padding:0;color:#62736a;font-size:20px;width:40px}
+.item button:nth-child(3),.star{padding:0;color:#62736a;font-size:20px;width:40px}
 .item .marked{color:#966611;background:#fff5d1}.mark{white-space:normal;overflow-wrap:anywhere;color:var(--mut);font-size:12px}
 #undo{font-size:13px}aside details{margin:0}
 textarea{margin-top:7px;resize:vertical}
@@ -122,7 +122,7 @@ dialog p{margin-top:14px}dialog label{flex:1}dialog hr{margin:16px 0;border:0;bo
  #msg:not(:empty){bottom:calc(115px + env(safe-area-inset-bottom))}
  .grid{grid-template-columns:repeat(2,1fr)}.tabs{margin:10px 0 5px}.tabs button{white-space:normal;font-size:13px;padding:5px 0;min-height:40px}
  .list{max-height:40dvh}#presets{max-width:none;width:100%;flex-basis:100%}#soundPanel details{padding-bottom:5px}
- .item button:last-child,.star{width:44px}
+ .item button:nth-child(3),.star{width:44px}
  #items button:first-child{font-size:17px}#soundPanel .jump{width:100%;margin-top:10px}
  #nTab{padding:3px 6px;margin-left:3px}
  footer{margin-top:10px}footer>p{font-size:12px}
@@ -149,11 +149,59 @@ dialog p{margin-top:14px}dialog label{flex:1}dialog hr{margin:16px 0;border:0;bo
  #hz{max-width:calc(100% - 24px)}
  .quick button{padding-inline:2px}
 }
+
+#trace{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#sweepBar{margin:0 0 11px;border-bottom:1px solid var(--line);padding-bottom:11px}
+#sweepBar button{min-height:38px;padding:7px 12px;font-size:13px}
+#sweepBar .on{background:var(--pine);color:var(--lime);border-color:var(--pine)}
+#scanSettings{margin-bottom:12px;padding:10px 12px;background:#f3f7f2;border-radius:12px}
+#scanSettings label{flex:1}#scanSettings input{width:100%;margin-top:3px}
+#scanSettings small{display:block;margin-top:6px}
+#scanInfo{font-size:13px;color:var(--green);font-variant-numeric:tabular-nums}
+#hotkey{font-weight:500}#keyDialog small{display:block;margin:10px 0}
+#keyDisplay{text-align:center;background:#f0f4ee;border-radius:12px;margin:15px auto;padding:20px;font-size:19px}
+#progress{height:3px;background:#ffffff20;overflow:hidden;border-radius:2px;margin-top:10px}
+#bar{height:100%;background:var(--lime);transform-origin:left}
+body.scanning #next{background:var(--lime);color:var(--pine)}
+body.scanning #prev{color:#ffc4aa}
+.item{position:relative;align-items:stretch}
+.item .grip{order:-1;flex:0 0 30px;display:flex;align-items:center;justify-content:center;cursor:grab;color:#6e8079;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.grip:after{content:'';width:14px;height:22px;background:radial-gradient(circle,#71807b 1.6px,transparent 1.8px) 0 0/7px 7px}
+.item.dragging{opacity:.38}
+.dragCopy{position:fixed;pointer-events:none;z-index:20;box-shadow:0 4px 15px #091f2330;background:#e2f4ef;border-radius:12px;margin:0}
+.item:not(.dragCopy).above:before,.item:not(.dragCopy).belowLine:after{content:'';position:absolute;left:0;right:0;height:3px;border-radius:6px;background:#15846f;top:-3px}
+.item:not(.dragCopy).belowLine:after{top:auto;bottom:-3px}
+.list{padding:3px 0}
+#items .item button:first-child{pointer-events:auto}
+.touchHint{display:none}
+@media(max-width:800px){
+ #hotkey{display:none}
+ #sweepBar{gap:5px;padding-bottom:9px;margin-bottom:9px}
+ #sweepBar button{padding:6px 10px;min-height:40px}
+ .touchHint{display:block;color:#bbd3c9;font-size:11px;text-align:center;margin:5px 0 -7px}
+ #scanInfo{font-size:12px}
+ #dock .transport #add{flex:1.15}
+ #now{font-size:12px}
+ .item .grip{flex-basis:38px}
+ #items .item{gap:4px}
+ #items .item button:first-child{font-size:15px;padding-left:8px}
+}
+@media(max-width:370px){#scanInfo{display:none}.volume{gap:5px}.transport #add{padding:3px}.item .grip{flex-basis:28px}}
+@media(max-width:800px){
+ #info{text-align:center;line-height:1.45}
+ #now button{min-width:54px;min-height:42px;font-size:20px;padding:3px 10px;line-height:1;background:#eef4ef}
+ #now span{display:inline-block}
+ #now #live{margin-left:3px}
+ #dock{padding-top:6px}
+ #msg:not(:empty){bottom:calc(136px + env(safe-area-inset-bottom))}
+ main{padding-bottom:calc(155px + env(safe-area-inset-bottom))}
+ #now button.ready{background:var(--pine);color:var(--lime)}
+}
 </style></head>
 <body>
 <main data-view="tune">
 <header><div class="row"><svg width="35" height="35" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#143c34"/><path d="M4 18 Q11 -5 18 18 T32 18" fill="none" stroke="#c5fa76" stroke-width="3"/></svg><h1>파형실</h1><span class="mut">사인파 선별기</span></div>
-<div class="row"><small id="persist">기기에 저장</small><button id="openTools"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h7l3 3h8v13H3Z"/></svg>파일 관리</button></div></header>
+<div class="row"><small id="persist">기기에 저장</small><button id="hotkey">선별 키</button><button id="openTools"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h7l3 3h8v13H3Z"/></svg>파일 관리</button></div></header>
 <nav><button data-tab="tune">탐색</button><button data-tab="library">선별 목록 <span id="nTab">0</span></button><button data-tab="sound">음향 설정</button></nav>
 <article><div class="left">
 <section class="tune">
@@ -164,14 +212,16 @@ dialog p{margin-top:14px}dialog label{flex:1}dialog hr{margin:16px 0;border:0;bo
 <button id="next" aria-label="다음 주파수">+</button></div>
 <canvas id="trace" aria-label="현재 주파수의 사인파 모양"></canvas>
 <input type="range" id="dial" min="0" max="10000" aria-label="로그 주파수">
-<div class="scale"><span>20</span><span>63</span><span>200</span><span>632</span><span>2k</span><span>6.3k</span><span>20k Hz</span></div>
+<div class="scale"><span>20</span><span>63</span><span>200</span><span>632</span><span>2k</span><span>6.3k</span><span>20k Hz</span></div><div id="progress" hidden><div id="bar"></div></div><small class="touchHint">파형을 좌우로 밀어 이동</small>
 </div>
 <div class="below">
+<div class="spread" id="sweepBar"><button id="auto" aria-pressed="false">자동 탐색</button><span id="scanInfo"></span><button id="editTime" aria-expanded="false">1초 대기 · 3초 재생</button></div>
+<div id="scanSettings" hidden><div class="row"><label>대기 시간 · 초<input type="number" id="waitSecs" min="0" max="60" step=".1" value="1"></label><label>재생 시간 · 초<input type="number" id="toneSecs" min=".1" max="60" step=".1" value="3"></label></div><small>자동 탐색을 켜고 →를 누르면 다음 높은 음부터 대기와 재생을 반복합니다. ← 또는 정지로 멈춥니다. 각 음은 한 번씩 재생됩니다.</small></div>
 <div class="spread"><div class="quick"><button data-step="ratio">비율</button><button data-step=".1">0.1 Hz</button><button data-step="1">1 Hz</button><button data-step="10">10 Hz</button><button id="custom" aria-expanded="false">직접 설정</button></div><small id="delta"></small></div>
 <div class="row" id="stepBox" hidden><select id="kind" aria-label="이동 방식"><option value="ratio">비율 이동</option><option value="fixed">고정 이동</option></select><input type="number" id="step" aria-label="이동 폭"><small id="unit"></small></div>
 <div class="volume"><label for="level"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9h4l5-4v14l-5-4H3ZM15 8q4 4 0 8m3-11q7 7 0 14"/></svg>출력</label><input class="grow" type="range" id="level" min="-72" max="-24" aria-label="디지털 음량"><b id="volume"></b>
 <label title="이동을 멈춘 뒤 최대 1초 재생"><input type="checkbox" id="listen">미리 듣기</label></div>
-<div id="dock"><div class="mobile" id="now"><span id="current"></span><span id="live"></span></div>
+<div id="dock"><div class="mobile" id="now"><button id="thumbLeft" aria-label="왼쪽 이동">←</button><div id="info"><span id="current"></span> <span id="live"></span></div><button id="thumbRight" aria-label="오른쪽 이동">→</button></div>
 <div class="transport"><button id="play">재생</button><button id="stop">■ 정지 <kbd>Esc</kbd></button><button id="add">＋ 담기</button></div></div>
 <span id="msg" role="status"></span>
 </div></section>
@@ -211,16 +261,17 @@ dialog p{margin-top:14px}dialog label{flex:1}dialog hr{margin:16px 0;border:0;bo
 <div class="row"><button id="up" class="grow">↑ 이전</button><button id="down" class="grow">↓ 다음</button><button id="sort">Hz ↑</button></div>
 <div id="items" class="list"></div>
 <div class="spread"><label><input type="checkbox" id="audition"> 선택 시 1초 듣기</label><button id="undo">삭제 취소</button></div>
-<small>목록에서 음을 눌러 비교하고 ☆로 표시와 메모를 남기세요.</small>
+<small>왼쪽 점을 잡고 위아래로 끌어 순서를 바꾸세요. ☆를 누르면 음별 메모를 남길 수 있습니다.</small>
 <details><summary>목록 메모 및 관리</summary><textarea id="note" aria-label="목록 메모" rows="3" placeholder="이 목록에 대한 메모"></textarea><div class="row"><button id="rename">이름 변경</button><button id="csv">CSV 저장</button><button id="deleteList">삭제</button></div></details>
 </aside></article>
+<dialog id="keyDialog"><div class="spread"><h2>선별 단축키</h2><button id="endKey">닫기</button></div><div id="keyDisplay"></div><small>등록을 누른 뒤 원하는 키를 한 번 누르세요. 기본 키인 Space와 Enter도 계속 사용할 수 있습니다. 방향키, P, Esc와 시스템 조합은 제외됩니다.</small><div class="row"><button id="recordKey" class="primary">키 등록</button><button id="resetKey">기본값 복원</button></div></dialog>
 <dialog id="tools"><div class="spread"><h2>파일 관리</h2><button id="closeTools">닫기</button></div>
 <p>목록 및 설정</p><div class="row"><button id="backup">전체 백업</button><button id="restore">불러오기</button><input hidden type="file" id="file" accept=".json"></div>
 <small>목록과 메모, 프리셋은 현재 기기의 브라우저에 저장됩니다. 다른 기기로 옮기려면 JSON 백업 파일을 사용하세요. 불러오면 현재 데이터가 교체됩니다.</small>
 <p>현재 주파수 및 음향 설정</p><div id="wavLength"></div><button id="wav">WAV 저장</button>
 <small>지속음과 누름은 지정한 WAV 길이를 사용합니다. 무작위 대기와 주기 반복은 파일에 포함되지 않습니다.</small></dialog>
-<div id="floating"><span id="floatingInfo"></span><button id="floatStop">■ 정지</button></div><footer><div class="row"><kbd>← →</kbd> 주파수 이동　<kbd>Shift + ← →</kbd> 1 Hz　<kbd>Ctrl + ← →</kbd> 0.1 Hz　<kbd>↑ ↓</kbd> 목록 탐색　<kbd>Space</kbd> 담기　<kbd>P</kbd> 재생　<kbd>Esc</kbd> 정지</div>
-<details><summary>사용 안내 · 저장 위치와 출력 주의사항</summary><p>±를 길게 누르면 연속 이동합니다. 미리 듣기는 주파수를 바꾼 뒤 최대 1초간 재생합니다. 화면을 벗어나면 재생이 중단됩니다. 목록의 1초 듣기도 설정한 발음이 짧으면 먼저 끝납니다. 지속음 재생 중에는 음을 선택하면 계속 이어집니다. 숫자를 직접 입력한 뒤 Enter로 확정하세요. 주파수 숫자 위에서 휠로도 이동합니다. 비율 이동은 한 옥타브(주파수 2배)를 같은 비율로 나눕니다. 분할 수가 클수록 촘촘해집니다. 고정 이동은 모든 구간에 지정한 Hz를 더하거나 뺍니다. 슬라이더는 항상 로그 눈금입니다.</p>
+<div id="floating"><span id="floatingInfo"></span><button id="floatStop">■ 정지</button></div><footer><div class="row"><kbd>← →</kbd> 주파수 이동　<kbd>Shift + ← →</kbd> 1 Hz　<kbd>Ctrl + ← →</kbd> 0.1 Hz　<kbd>↑ ↓</kbd> 목록 탐색　<kbd>Space</kbd> <kbd>Enter</kbd> 담기　<kbd>P</kbd> 재생　<kbd>Esc</kbd> 정지</div>
+<details><summary>사용 안내 · 저장 위치와 출력 주의사항</summary><p>휴대폰 하단 화살표는 탐색 화면에서 주파수를 이동하고, 선별 목록에서 저장한 음을 순서대로 선택합니다. 자동 탐색이 진행 중이면 왼쪽 화살표로 먼저 멈추세요. 기본 탐색에서 ±를 길게 누르면 연속 이동합니다. 미리 듣기는 주파수를 바꾼 뒤 최대 1초간 재생합니다. 화면을 벗어나면 재생이 중단됩니다. 목록의 1초 듣기도 설정한 발음이 짧으면 먼저 끝납니다. 지속음 재생 중에는 음을 선택하면 계속 이어집니다. 주파수 입력란에서 Enter를 누르면 입력값을 확정하고 선별 목록에도 담습니다. 다른 입력란에서는 값만 확정됩니다. 자동 탐색은 재생 방식, 무작위 시작 및 시작 대기 대신 전용 대기·재생 시간을 사용합니다. 주파수 범위 끝이나 화면을 떠날 때 멈춥니다. 주파수 숫자 위에서 휠로도 이동합니다. 비율 이동은 한 옥타브(주파수 2배)를 같은 비율로 나눕니다. 분할 수가 클수록 촘촘해집니다. 고정 이동은 모든 구간에 지정한 Hz를 더하거나 뺍니다. 슬라이더는 항상 로그 눈금입니다.</p>
 <p>페이드 인·아웃은 시작·종료 클릭 노이즈를 억제하는 코사인(Hann) S-커브로 합성됩니다. ‘지속음’을 재생하면 정지(Esc)를 누르기 전까지 끊기지 않고 계속 울리며, 재생 중 다른 주파수로 이동하거나 출력·채널을 바꾸어도 멈추지 않고 부드럽게 이어집니다(단발음·반복음·누름 모드도 발음이 진행되는 동안 주파수 변경이 실시간 반영됩니다). ‘누르는 동안’ 모드에서 손을 뗄 때도 설정한 페이드 아웃 길이가 적용됩니다.</p>
 <p>‘작업용 무작위 시작’(기본 20~60초, 1회, 사이 0초)을 켜면 첫 주기는 지정한 초 범위의 무작위 대기 후 재생되고, 2번째 주기부터는 ‘사이(초)’ 시간을 먼저 확보한 뒤 다시 무작위 대기를 거쳐 재생됩니다(횟수에 0을 넣으면 정지할 때까지 무한 반복하며, 예측을 막기 위해 남은 초는 표시하지 않습니다). ‘주파수 고정’을 켜면 미리 듣기가 꺼지고 주파수 변경이 잠깁니다. ‘민감 대역 청감 완화’는 1~5 kHz 구간을 최대 9 dB까지 감쇠만 적용합니다.</p></details>
 <p>기기 음량을 낮춘 상태에서 시작하세요. dBFS는 디지털 출력값이며 실제 귀에 도달하는 음압을 표시하지 않습니다. 범용 음향 도구이며 DBR 치료용 설정은 포함하지 않습니다.</p></footer>
@@ -270,6 +321,7 @@ function save(){try{localStorage.setItem(key,JSON.stringify(data));$('persist').
 let messageTimer;
 function say(t){$('msg').textContent=t;clearTimeout(messageTimer);messageTimer=setTimeout(()=>$('msg').textContent='',1900)}
 const list=()=>data.lists[data.index], hz=()=>data.hz, sound=()=>data.s;
+let automatic=false,scanning=false,recording=false,phaseAnim=null;
 let deleted=null,previewTimer,onsetTimer,ctx,current=null,fading=[],serial=0,holding=false,sessionOn=false,locked=false,playCount=0,ptrTarget=null;
 function upCurve(to=1,steps=64){
  const c=new Float32Array(steps);
@@ -294,7 +346,9 @@ function stopNode(node,now,c){
   }
  }catch{}
 }
-function stop(){
+function stop(continuing=false){
+ if(continuing!==true&&scanning){scanning=false;scanUI()}
+ phaseAnim?.cancel();$('progress').hidden=true;
  clearTimeout(previewTimer);clearTimeout(onsetTimer);serial++;holding=false;sessionOn=false;
  const all=[...(current?[current]:[]),...fading];current=null;fading=[];
  if(ctx&&all.length){
@@ -305,7 +359,7 @@ function stop(){
 }
 function releaseHold(){
  if(!holding)return;
- holding=false;
+ holding=false;sessionOn=false;
  if(!current||!ctx||ctx.currentTime<current.startAt){stop();return}
  const node=current,rel=clamp(sound().release/1000,.005,5),now=ctx.currentTime,token=++serial;
  current=null;fading.push(node);
@@ -362,8 +416,13 @@ function render(p,h,preview){
 function randUniform(){
  const u=new Uint32Array(1);crypto.getRandomValues(u);return u[0]/4294967296
 }
-async function play(preview=false,hold=false){
- stop();let p=plan(),useRand=!preview&&!hold&&p.mode!==3&&p.rand,cycles=useRand?p.rcount:1;
+async function play(preview=false,hold=false,scan=false){
+ stop(scan);let p=plan();
+ if(scan){
+   const dur=Math.round(data.toneSecs*1000),delay=Math.round(data.waitSecs*1000),scale=Math.min(1,dur/(p.attack+p.release));
+   p={...p,mode:0,rand:false,n:1,dur,body:dur,delay,total:delay+dur,a:p.attack*scale,r:p.release*scale};
+ }
+ let useRand=!preview&&!hold&&p.mode!==3&&p.rand,cycles=useRand?p.rcount:1;
  const unbounded=!preview&&(p.mode===3||(p.mode===1&&(!useRand||cycles===1))),token=serial;
  if(preview)p.delay=0;
  if(!unbounded&&!preview&&p.body>60000)return say('발음 총 길이를 60초 이하로 줄이세요.');
@@ -395,18 +454,20 @@ async function play(preview=false,hold=false){
   }
   const node={osc,envSrc,envGain,levelGain,leftGain,rightGain,holdGain,stopGain,preview,mode:p.mode,startAt,cycle:k};current=node;
   const badge=useRand?(cycles===0?' ('+k+'주기)':cycles>1?' ('+k+'/'+cycles+')':locked?' ('+(playCount+1)+'회)':''):locked&&!preview?' ('+(playCount+1)+'회)':'';
-  const activeLabel=(preview?'● 미리 듣기':'● 재생 중')+badge;
+  if(scan)progress(p.total);
+  const activeLabel=scan?'● 자동 재생 중':(preview?'● 미리 듣기':'● 재생 중')+badge;
   osc.onended=()=>{
    try{stopGain.disconnect()}catch{}
    if(token!==serial||current!==node)return;
    clearTimeout(onsetTimer);current=null;
+   if(scan&&scanning){advance();return}
    if(useRand&&(cycles===0||k<cycles)){runCycle(k+1);return}
    holding=false;sessionOn=false;$('state').textContent=idleText();$('state').classList.remove('on')
   };
   osc.start(preview?now:startAt);
   if(envSrc){envSrc.onended=()=>{if(current===node)try{osc.stop()}catch{}};envSrc.start(preview?now:startAt)}
   if(useRand||waitSec>0){
-   $('state').textContent=(useRand?'● 무작위 대기 중':'● 시작 대기 중')+(cycles===0?' ('+k+'주기)':cycles>1?' ('+k+'/'+cycles+')':'');
+   $('state').textContent=(scan?'● 자동 대기 중':useRand?'● 무작위 대기 중':'● 시작 대기 중')+(cycles===0?' ('+k+'주기)':cycles>1?' ('+k+'/'+cycles+')':'');
    $('state').classList.add('on');
    onsetTimer=setTimeout(()=>{
     if(token===serial&&current===node){if(locked)playCount++;$('state').textContent=activeLabel}
@@ -504,7 +565,7 @@ function applyLock(){
 }
 $('lock').onclick=()=>{
  stop();locked=!locked;playCount=0;
- if(locked)$('audition').checked=$('listen').checked=false;
+ if(locked){automatic=false;$('audition').checked=$('listen').checked=false}
  applyLock();rows();
  say(locked?hz()+' Hz로 고정되었습니다. 본 자극 재생(P)만 작동합니다.':'주파수 고정이 해제되었습니다.')
 };
@@ -519,7 +580,8 @@ function showHz(){
  $('unit').textContent=ratio?'분할 / 옥타브':'Hz / 단계';
  $('delta').textContent=shifted(-1)+'　←　→　'+shifted(1)+' Hz';
  const saved=list().tones.includes(hz());
- $('add').classList.toggle('saved',saved);$('add').innerHTML=(saved?'✓ 담김':'＋ 담기')+' <kbd>Space</kbd>';
+ scanUI();
+ $('add').classList.toggle('saved',saved);$('add').innerHTML=(saved?'✓ 담김':'＋ 담기')+' <kbd>↵</kbd>';
  $('nTab').textContent=list().tones.length;
  $('hz').style.width=(String(hz()).length+0.18)+'ch';
  $('hz').style.letterSpacing=String(hz()).length>=7?'-.07em':'-.035em';
@@ -538,6 +600,7 @@ function showHz(){
 }
 function move(h,listen=true){
  if(locked)return say('주파수가 고정되어 있습니다. 해제 후 이동하세요.');
+ if(scanning)stop();
  const prevHz=hz(),nextHz=round(clamp(h,20,20000)),keep=livePlaying();
  if(!keep)stop();else clearTimeout(previewTimer);
  data.hz=nextHz;showHz();
@@ -578,7 +641,9 @@ function rows(){
   rows();save()
  };
  del.onclick=()=>{if(locked)return;deleted={h,i,memo};delete marks[h];list().tones.splice(i,1);rows();save()};
- r.append(b,star,del);box.append(r)
+ const grip=document.createElement('span');
+ grip.className='grip';grip.title='끌어서 순서 변경';grip.setAttribute('aria-label',h+' Hz 순서 변경');
+ r.append(b,star,del,grip);box.append(r)
  });showHz()
 }
 function follow(){let box=$('items'),b=box.querySelector('.active');if(b){let y=b.getBoundingClientRect().top-box.getBoundingClientRect().top;if(y<0||y+b.offsetHeight>box.clientHeight)box.scrollTop+=y-box.clientHeight/2}}
@@ -588,7 +653,20 @@ function add(values){
  if(tones.length>2000)return say('목록당 최대 2,000개입니다.');
  list().tones=tones;rows();save();follow();say(tones.length>a.length?(tones.length-a.length)+'개 추가됨':'이미 담긴 주파수입니다.')
 }
-$('add').onclick=()=>add([hz()]);
+// Capture the frequency on touch, even at the transition to the next tone.
+let pendingPick=null,lastTouch=-Infinity;
+$('add').addEventListener('pointerdown',e=>{
+ if(e.pointerType==='touch'&&e.isPrimary)pendingPick={id:e.pointerId,h:hz()}
+});
+$('add').addEventListener('pointercancel',()=>pendingPick=null);
+$('add').addEventListener('pointerup',e=>{
+ if(pendingPick?.id!==e.pointerId)return;
+ const pick=pendingPick;pendingPick=null;
+ if(document.elementFromPoint(e.clientX,e.clientY)?.closest('#add')){
+  lastTouch=performance.now();add([pick.h])
+ }
+});
+$('add').onclick=e=>{if(e.detail&&performance.now()-lastTouch<600)return;add([hz()])};
 $('undo').onclick=()=>{if(!locked&&deleted&&!list().tones.includes(deleted.h)&&list().tones.length<2000){list().tones.splice(deleted.i,0,deleted.h);if(deleted.memo)list().marks[deleted.h]=deleted.memo}deleted=null;rows();save()};
 $('sort').onclick=()=>{if(locked)return;list().tones.sort((a,b)=>a-b);rows();follow();save()};
 function cycle(dir){if(locked)return say('주파수가 고정되어 있습니다.');let a=list().tones;if(!a.length)return say('선별 목록이 비어 있습니다.');let i=a.indexOf(hz());move(a[i<0?(dir>0?0:a.length-1):(i+dir+a.length)%a.length],'list');follow()}
@@ -638,18 +716,24 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){stop();if(!document.querySelector('dialog[open]'))document.activeElement?.blur();stop();return}
  if(document.querySelector('dialog[open]')||e.isComposing||e.altKey||e.metaKey)return;
  if(e.target.matches('textarea,select,input:not([type=range]):not([type=checkbox])')){
-  if(e.key==='Enter'&&(e.target.type==='number'||e.target.tagName==='SELECT')){e.preventDefault();e.target.blur()}
+  if(e.key==='Enter'&&(e.target.type==='number'||e.target.tagName==='SELECT')){
+    e.preventDefault();const enterHz=e.target.id==='hz'&&valid(+e.target.value);
+    e.target.blur();if(enterHz&&!e.repeat)add([hz()])
+  }
   return
  }
  if(e.target.matches('input[type=range]')&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(e.key))return;
  if(e.target.matches('input[type=checkbox],button')&&(e.code==='Space'||e.key==='Enter'))return;
  if(e.ctrlKey&&!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ if(e.code==='Enter'||e.code==='NumpadEnter'||(data.pickKey&&e.code===data.pickKey)){
+  e.preventDefault();if(!e.repeat)add([hz()]);return
+ }
  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyP'].includes(e.code))return;
  e.preventDefault();
  if(e.code==='Space'){if(!e.repeat)add([hz()])}
  else if(e.code==='KeyP'){if(!e.repeat)play(false,sound().mode===3)}
  else if(['ArrowUp','ArrowDown'].includes(e.key))cycle(e.key==='ArrowUp'?-1:1);
- else move(shifted(e.key==='ArrowLeft'?-1:1,e.ctrlKey ? 0.1 : e.shiftKey ? 1 : 0))
+ else if(!e.repeat||!automatic)navigate(e.key==='ArrowLeft'?-1:1,e.ctrlKey ? 0.1 : e.shiftKey ? 1 : 0)
 });
 document.addEventListener('keyup',e=>{if(e.code==='KeyP'&&holding)releaseHold()});
 
@@ -668,7 +752,7 @@ function trace(){
  g.stroke()
 }
 function updateDock(){
- $('current').textContent=hz()+' Hz · '+['단발음','지속음','반복음','누름'][sound().mode]+(locked?' 고정':'');
+ $('current').textContent=hz()+' Hz · '+(scanning?'자동 탐색':['단발음','지속음','반복음','누름'][sound().mode])+(locked?' 고정':'');
  $('live').textContent=$('state').textContent;
  $('floatingInfo').textContent=hz()+' Hz · '+$('live').textContent;
  document.body.classList.toggle('playing',!dockVisible&&livePlaying())
@@ -680,7 +764,7 @@ new MutationObserver(updateDock).observe($('state'),{childList:true});
 new ResizeObserver(trace).observe($('trace'));
 const root=document.querySelector('main'),mq=matchMedia('(max-width:800px)');
 function tab(view){
- root.dataset.view=view;
+ root.dataset.view=view;thumbState();
  document.querySelectorAll('nav button').forEach(b=>{
   b.classList.toggle('active',view===b.dataset.tab);b.setAttribute('aria-pressed',view===b.dataset.tab)
  });
@@ -713,11 +797,11 @@ for(const [id,dir] of [['prev',-1],['next',1]]){
  const b=$(id);
  function release(){clearTimeout(timer);clearInterval(repeat)}
  b.onpointerdown=e=>{
-  if(e.button!==0||locked)return;
+  if(e.button!==0||locked||automatic)return;
   release();used=false;b.setPointerCapture(e.pointerId);
   timer=setTimeout(()=>{used=true;repeat=setInterval(()=>move(shifted(dir)),90);move(shifted(dir))},380)
  };
- b.onclick=e=>{if(!used||!e.detail)move(shifted(dir));used=false};
+ b.onclick=e=>{if(automatic||!used||!e.detail)navigate(dir);used=false};
  for(let ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,release);
  window.addEventListener('blur',release)
 }
@@ -729,6 +813,142 @@ function unlockPreview(){
 }
 for(let type of ['click','touchend','keydown'])document.addEventListener(type,unlockPreview,true);
 layout();
-function init(){library();presets();settings();applyLock()}
+
+function progress(ms){
+ $('progress').hidden=false;
+ phaseAnim=$('bar').animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:ms,fill:'forwards'})
+}
+function thumbState(){
+ const libraryView=root.dataset.view==='library'&&!scanning;
+ $('thumbRight').classList.toggle('ready',automatic&&!libraryView);
+ $('thumbRight').setAttribute('aria-label',libraryView?'목록 다음 음':automatic?'자동 탐색 시작':'더 높은 주파수');
+ $('thumbLeft').setAttribute('aria-label',libraryView?'목록 이전 음':scanning?'자동 탐색 멈춤':'더 낮은 주파수');
+ $('thumbRight').disabled=$('thumbLeft').disabled=locked;
+}
+for(const [id,dir] of [['thumbRight',1],['thumbLeft',-1]]){
+ $(id).onclick=()=>{if(root.dataset.view==='library'&&!scanning)cycle(dir);else navigate(dir)}
+}
+function scanUI(){
+ thumbState();
+ $('auto').classList.toggle('on',automatic);
+ $('auto').setAttribute('aria-pressed',automatic);
+ $('auto').textContent=automatic?'✓ 자동 탐색':'자동 탐색';
+ $('auto').disabled=locked;
+ $('editTime').textContent=data.waitSecs+'초 대기 · '+data.toneSecs+'초 재생';
+ $('scanInfo').textContent=automatic?(scanning?'← 멈춤':'→ 시작'):'';
+ $('prev').textContent=automatic?'←':'−';$('next').textContent=automatic?'→':'+';
+ $('prev').setAttribute('aria-label',scanning?'자동 탐색 멈춤':'이전 주파수');
+ $('next').setAttribute('aria-label',automatic?'높은 음으로 자동 탐색':'다음 주파수');
+ document.body.classList.toggle('scanning',scanning)
+}
+function advance(){
+ if(locked||document.hidden||hz()>=20000){stop();say('자동 탐색을 마쳤습니다.');return}
+ const next=shifted(1);
+ if(next<=hz()){stop();return}
+ data.hz=next;scanning=true;showHz();save();play(false,false,true)
+}
+function navigate(dir,fine=0){
+ if(locked)return say('주파수 고정을 먼저 해제하세요.');
+ if(automatic&&dir<0&&scanning){stop();return}
+ if(automatic&&dir>0&&!fine){if(!scanning)advance();return}
+ move(shifted(dir,fine))
+}
+$('auto').onclick=()=>{stop();automatic=!automatic;scanUI();if(automatic)say('오른쪽으로 시작 · 왼쪽으로 정지')};
+$('editTime').onclick=()=>{
+ const box=$('scanSettings');box.hidden=!box.hidden;$('editTime').setAttribute('aria-expanded',!box.hidden)
+};
+for(const k of ['waitSecs','toneSecs'])$(k).onchange=e=>{
+ if(scanning)stop();
+ data[k]=round(clamp(+e.target.value,+e.target.min,60));e.target.value=data[k];save();scanUI()
+};
+let swipe;
+const traceEl=$('trace');
+traceEl.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0||locked)return;
+ swipe={x:e.clientX,y:e.clientY};traceEl.setPointerCapture(e.pointerId)
+};
+traceEl.onpointercancel=()=>swipe=null;
+traceEl.onpointerup=e=>{
+ if(!swipe||!e.isPrimary)return;
+ const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;swipe=null;
+ if(Math.abs(dx)>32&&Math.abs(dx)>1.4*Math.abs(dy))navigate(Math.sign(dx))
+};
+function allowedKey(code){
+ return typeof code==='string'&&code!=='KeyP'&&/^(Key[A-Z]|Digit[0-9]|Numpad[0-9]|Minus|Equal|BracketLeft|BracketRight|Comma|Period|Slash|Semicolon|Quote|Backquote|Backslash)$/.test(code)
+}
+function refreshKey(){
+ const custom=data.pickKey?.replace(/^(Key|Digit)/,'')||'';
+ $('hotkey').textContent='선별 키 · '+(custom||'Enter');
+ $('keyDisplay').textContent='Space / Enter'+(custom?' / '+custom:'')
+}
+$('hotkey').onclick=()=>{stop();recording=false;refreshKey();$('keyDialog').showModal()};
+$('recordKey').onclick=()=>{recording=true;$('keyDisplay').textContent='등록할 키를 누르세요'};
+$('endKey').onclick=()=>$('keyDialog').close();
+$('keyDialog').onclose=()=>recording=false;
+$('resetKey').onclick=()=>{data.pickKey='';recording=false;refreshKey();save()};
+document.addEventListener('keydown',e=>{
+ if(!recording||e.key==='Escape')return;
+ e.preventDefault();e.stopImmediatePropagation();
+ if(!allowedKey(e.code)||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey){
+  $('keyDisplay').textContent='영문, 숫자 또는 기호 키를 눌러주세요';return
+ }
+ data.pickKey=e.code;recording=false;refreshKey();save();$('keyDialog').close()
+},true);
+
+// Keep DOM order stable during dragging. Only commit the new order on pointer release.
+const track=$('items');
+let drag=null;
+function paintDrop(){
+ if(!drag)return;
+ const {copy,y,offset}=drag,rect=track.getBoundingClientRect();
+ copy.style.top=(y-offset)+'px';
+ const pointer=document.elementFromPoint(rect.left+rect.width/2,clamp(y,rect.top+4,rect.bottom-4));
+ let target=pointer?.closest('.item');
+ if(!target||!track.contains(target))target=y<rect.top?track.firstElementChild:y>rect.bottom?track.lastElementChild:null;
+ if(!target)return;
+ const pos=target.getBoundingClientRect(),after=y>pos.top+pos.height/2;
+ drag.target?.classList.remove('above','belowLine');drag.target=target;
+ target.classList.add(after?'belowLine':'above');
+ const index=list().tones.indexOf(+target.dataset.hz)+(after?1:0);
+ drag.to=index>drag.from?index-1:index;
+}
+function scrollDrop(){
+ if(!drag)return;
+ const rect=track.getBoundingClientRect(),dy=drag.y<rect.top+30?-7:drag.y>rect.bottom-30?7:0;
+ if(dy){track.scrollTop+=dy;paintDrop()}
+ drag.raf=requestAnimationFrame(scrollDrop)
+}
+track.addEventListener('pointerdown',e=>{
+ if(!e.target.closest('.grip')||locked||drag||e.button!==0||!e.isPrimary)return;
+ const row=e.target.closest('.item'),rect=row.getBoundingClientRect(),copy=row.cloneNode(true);
+ e.preventDefault();track.setPointerCapture(e.pointerId);
+ copy.classList.add('dragCopy');copy.style.width=rect.width+'px';copy.style.left=rect.left+'px';
+ document.body.append(copy);row.classList.add('dragging');
+ const from=list().tones.indexOf(+row.dataset.hz);
+ drag={row,copy,y:e.clientY,offset:e.clientY-rect.top,from,to:from,id:e.pointerId,source:list()};
+ paintDrop();scrollDrop()
+});
+track.addEventListener('pointermove',e=>{
+ if(drag&&drag.id===e.pointerId){drag.y=e.clientY;paintDrop()}
+});
+function drop(e){
+ if(!drag||e.pointerId!==drag.id)return;
+ const d=drag;drag=null;
+ cancelAnimationFrame(d.raf);d.row.classList.remove('dragging');d.target?.classList.remove('above','belowLine');d.copy.remove();
+ if(e.type==='pointerup'&&d.source===list()&&d.row.isConnected&&d.to!==d.from&&d.to>=0&&!locked){
+  const a=list().tones,offset=track.scrollTop;
+  a.splice(d.to,0,a.splice(d.from,1)[0]);rows();track.scrollTop=offset;save()
+ }
+}
+for(let type of ['pointerup','pointercancel','lostpointercapture'])track.addEventListener(type,drop)
+
+function init(){
+ automatic=false;scanning=false;
+ if(!allowedKey(data.pickKey))data.pickKey='';
+ if(!(Number.isFinite(data.waitSecs)&&data.waitSecs>=0&&data.waitSecs<=60))data.waitSecs=1;
+ if(!(Number.isFinite(data.toneSecs)&&data.toneSecs>=.1&&data.toneSecs<=60))data.toneSecs=3;
+ $('waitSecs').value=data.waitSecs;$('toneSecs').value=data.toneSecs;
+ refreshKey();library();presets();settings();applyLock();scanUI()
+}
 init();
 </script></body></html>
